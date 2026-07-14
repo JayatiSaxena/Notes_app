@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
@@ -57,6 +58,24 @@ class AuthService {
     }
   }
 
+  /// Sign in with Google.
+  static Future<void> signInWithGoogle() async {
+    try {
+      await _supabase.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb
+            ? null
+            : 'io.supabase.flutter://login-callback',
+      );
+    } on AuthException catch (e) {
+      throw Exception(e.message);
+    } catch (_) {
+      throw Exception(
+        'Google sign in failed.',
+      );
+    }
+  }
+
   /// Send password reset email.
   static Future<void> sendPasswordResetEmail({
     required String email,
@@ -107,10 +126,11 @@ class AuthService {
       );
     }
   }
-   
+
+  /// Alias for signOut()
   static Future<void> logout() async {
-  await _supabase.auth.signOut();
-}
+    await signOut();
+  }
 
   /// Listen to authentication state changes.
   static Stream<AuthState> get authStateChanges =>
